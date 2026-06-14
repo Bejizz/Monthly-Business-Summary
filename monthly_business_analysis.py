@@ -1,0 +1,37 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+print("==== Part 1: Create a DataFrame with Costs and Revenue ===")
+#load data from CSV file
+df = pd.read_csv(r"C:\Users\benkb\monthly_Business_Summary\Monthly_data.csv")
+print(df.head())
+#create a date column from combining the Month and Year columns
+df["Date"] = pd.to_datetime(df["Year"].astype(str)+"-"+df["Month"].astype(str)+"-01")
+print(df)
+print("==== Part 2: Add Profit Column ====")
+print()
+df["Profit"] = df["Revenue"] - df["Cost"]
+print(df)
+print()
+print("==== Part 3: Create Summary by Month ====")
+monthly_summary = df.groupby("Month").agg({"Revenue": "sum", "Cost": "sum", "Profit": "sum"}).reset_index()
+print(monthly_summary)
+print()
+print("==== Part 4: Export Summary ====")
+monthly_summary.to_csv(r"C:\Users\benkb\monthly_Business_Summary\monthly_summary.csv", index=False)
+print("Summary exported to monthly_summary.csv")
+#create chart for monthly revenue, cost, and profit
+print("==== Part 5: Create a Figure with two subplots ====")
+plt.figure(figsize=(10, 4))
+plt.subplot(1, 2, 1)
+plt.plot(monthly_summary["Month"], monthly_summary["Profit"], marker='o')
+plt.title("Monthly Profit Trend")
+plt.xlabel("Month")
+plt.ylabel("Profit")
+plt.subplot(1, 2, 2)
+plt.bar(monthly_summary["Month"], monthly_summary["Revenue"], label="Revenue")
+plt.title("Revenue by Month")
+plt.xlabel("Month")
+plt.ylabel("Revenue")
+plt.legend()
+plt.tight_layout()
+plt.show()
